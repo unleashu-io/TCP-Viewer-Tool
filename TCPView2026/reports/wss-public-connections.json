@@ -1,0 +1,576 @@
+{
+  "system_name": "WSS Monitoring Server",
+  "computer": "DESKTOP-NN786F9",
+  "collected_at": "2026-12-08 15:53:43 Central Standard Time",
+  "elevated": false,
+  "process_count": 12,
+  "connection_count": 30,
+  "inbound_public_hidden": 0,
+  "notes": [
+    "Public means globally routable. Private, loopback, link-local, CGNAT (100.64.0.0/10), multicast, and documentation ranges are omitted.",
+    "Outbound means this computer connected toward that address. Peer means both ports are ephemeral, so the side that opened the connection is not visible; those rows are included because the remote address is public.",
+    "Activity is the executable description, the command line, and the public TCP endpoints open at collection time. Packet contents are not inspected.",
+    "UDP endpoints are omitted. Windows does not store a remote address for them.",
+    "The dynamic-port cutoff used to judge direction is 49152.",
+    "Inbound connections from public clients are hidden (0). Pass --include-inbound to list them.",
+    "This prompt is not elevated. Command lines and owners of other users' processes may be blank. Re-run from an elevated command prompt for a full list."
+  ],
+  "processes": [
+    {
+      "pid": 12800,
+      "name": "Cursor.exe",
+      "path": "C:\\Users\\admin\\AppData\\Local\\Programs\\cursor\\Cursor.exe",
+      "user": "DESKTOP-NN786F9\\admin",
+      "command_line": "\"C:\\Users\\admin\\AppData\\Local\\Programs\\cursor\\Cursor.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir=\"C:\\Users\\admin\\AppData\\Roaming\\Cursor\" --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708991934122588 --mojo-platform-channel-handle=4356 /prefetch:8",
+      "description": "Grok Build",
+      "product": "Grok Build",
+      "company": "Anysphere",
+      "started": "2026-12-08 15:21:35",
+      "activity": "Grok Build, Anysphere has 6 TCP connections to 4 public addresses (6 outbound). Remote ports: port 443 (HTTPS) x6. Destinations include 100.30.82.226:443, 104.18.19.125:443, 34.229.67.192:443, 52.21.130.202:443. The command line is included below.",
+      "summary": "Grok Build, Anysphere: 6 connections to 4 public hosts via port 443 (HTTPS) x6",
+      "public_hosts": [
+        "100.30.82.226",
+        "104.18.19.125",
+        "34.229.67.192",
+        "52.21.130.202"
+      ],
+      "connections": [
+        {
+          "pid": 12800,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55817,
+          "remote_ip": "100.30.82.226",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 12800,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55241,
+          "remote_ip": "104.18.19.125",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 12800,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55484,
+          "remote_ip": "34.229.67.192",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 12800,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55217,
+          "remote_ip": "52.21.130.202",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 12800,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55247,
+          "remote_ip": "52.21.130.202",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 12800,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55368,
+          "remote_ip": "52.21.130.202",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 5784,
+      "name": "java.exe",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:01:22",
+      "activity": "java.exe has 5 TCP connections to 1 public address (5 outbound). Remote ports: port 443 (HTTPS) x5. Destinations include 45.60.121.229:443. The command line was not available.",
+      "summary": "java.exe: 5 connections to 1 public host via port 443 (HTTPS) x5",
+      "public_hosts": [
+        "45.60.121.229"
+      ],
+      "connections": [
+        {
+          "pid": 5784,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 49806,
+          "remote_ip": "45.60.121.229",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 5784,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 50270,
+          "remote_ip": "45.60.121.229",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 5784,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 50273,
+          "remote_ip": "45.60.121.229",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 5784,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 50275,
+          "remote_ip": "45.60.121.229",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 5784,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55253,
+          "remote_ip": "45.60.121.229",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 18008,
+      "name": "Cursor.exe",
+      "path": "C:\\Users\\admin\\AppData\\Local\\Programs\\cursor\\Cursor.exe",
+      "user": "DESKTOP-NN786F9\\admin",
+      "command_line": "\"C:\\Users\\admin\\AppData\\Local\\Programs\\cursor\\Cursor.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --user-data-dir=\"C:\\Users\\admin\\AppData\\Roaming\\Cursor\" --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2064 /prefetch:3",
+      "description": "Grok Build",
+      "product": "Grok Build",
+      "company": "Anysphere",
+      "started": "2026-12-08 15:20:48",
+      "activity": "Grok Build, Anysphere has 4 TCP connections to 2 public addresses (4 outbound). Remote ports: port 443 (HTTPS) x4. Destinations include 104.18.18.125:443, 52.21.130.202:443. The command line is included below.",
+      "summary": "Grok Build, Anysphere: 4 connections to 2 public hosts via port 443 (HTTPS) x4",
+      "public_hosts": [
+        "104.18.18.125",
+        "52.21.130.202"
+      ],
+      "connections": [
+        {
+          "pid": 18008,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55805,
+          "remote_ip": "104.18.18.125",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 18008,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55184,
+          "remote_ip": "52.21.130.202",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 18008,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55186,
+          "remote_ip": "52.21.130.202",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 18008,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55187,
+          "remote_ip": "52.21.130.202",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 0,
+      "name": "System Idle Process",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:00:59",
+      "activity": "System Idle Process has 3 TCP connections to 3 public addresses (3 outbound). Remote ports: port 443 (HTTPS) x3. Destinations include 3.171.153.118:443, 52.123.246.95:443, 52.223.14.216:443. The command line was not available.",
+      "summary": "System Idle Process: 3 connections to 3 public hosts via port 443 (HTTPS) x3",
+      "public_hosts": [
+        "3.171.153.118",
+        "52.123.246.95",
+        "52.223.14.216"
+      ],
+      "connections": [
+        {
+          "pid": 0,
+          "state": "TIME_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56174,
+          "remote_ip": "3.171.153.118",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 0,
+          "state": "TIME_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56111,
+          "remote_ip": "52.123.246.95",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 0,
+          "state": "TIME_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56173,
+          "remote_ip": "52.223.14.216",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 6804,
+      "name": "chrome.exe",
+      "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "user": "DESKTOP-NN786F9\\admin",
+      "command_line": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --metrics-shmem-handle=2428,i,5312283507002976191,12944457220691397360,524288 --field-trial-handle=2124,i,15490080132188428458,16817559888198697534,262144 --variations-seed-version --pseudonymization-salt-handle=2136,i,15000904511123489125,5687130170164799055,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2436 /prefetch:3",
+      "description": "Google Chrome",
+      "product": "Google Chrome",
+      "company": "Google LLC",
+      "started": "2026-12-07 14:12:14",
+      "activity": "Google Chrome, Google LLC has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Destinations include 104.154.150.116:443, 76.76.21.21:443. The command line is included below.",
+      "summary": "Google Chrome, Google LLC: 2 connections to 2 public hosts via port 443 (HTTPS) x2",
+      "public_hosts": [
+        "104.154.150.116",
+        "76.76.21.21"
+      ],
+      "connections": [
+        {
+          "pid": 6804,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56205,
+          "remote_ip": "104.154.150.116",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 6804,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56204,
+          "remote_ip": "76.76.21.21",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 13260,
+      "name": "Cursor.exe",
+      "path": "C:\\Users\\admin\\AppData\\Local\\Programs\\cursor\\Cursor.exe",
+      "user": "DESKTOP-NN786F9\\admin",
+      "command_line": "\"C:\\Users\\admin\\AppData\\Local\\Programs\\cursor\\Cursor.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir=\"C:\\Users\\admin\\AppData\\Roaming\\Cursor\" --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708996619331833 --mojo-platform-channel-handle=5268 /prefetch:8",
+      "description": "Grok Build",
+      "product": "Grok Build",
+      "company": "Anysphere",
+      "started": "2026-12-08 15:25:26",
+      "activity": "Grok Build, Anysphere has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Destinations include 104.18.19.125:443, 34.225.159.174:443. The command line is included below.",
+      "summary": "Grok Build, Anysphere: 2 connections to 2 public hosts via port 443 (HTTPS) x2",
+      "public_hosts": [
+        "104.18.19.125",
+        "34.225.159.174"
+      ],
+      "connections": [
+        {
+          "pid": 13260,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55477,
+          "remote_ip": "104.18.19.125",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 13260,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 55493,
+          "remote_ip": "34.225.159.174",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 5372,
+      "name": "java.exe",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:01:21",
+      "activity": "java.exe has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Destinations include 104.18.7.201:443, 204.141.42.107:443. The command line was not available.",
+      "summary": "java.exe: 2 connections to 2 public hosts via port 443 (HTTPS) x2",
+      "public_hosts": [
+        "104.18.7.201",
+        "204.141.42.107"
+      ],
+      "connections": [
+        {
+          "pid": 5372,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 49801,
+          "remote_ip": "104.18.7.201",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 5372,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 49800,
+          "remote_ip": "204.141.42.107",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 4300,
+      "name": "SRManager.exe",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:01:20",
+      "activity": "SRManager.exe has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Destinations include 132.226.71.123:443, 147.224.151.147:443. The command line was not available.",
+      "summary": "SRManager.exe: 2 connections to 2 public hosts via port 443 (HTTPS) x2",
+      "public_hosts": [
+        "132.226.71.123",
+        "147.224.151.147"
+      ],
+      "connections": [
+        {
+          "pid": 4300,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 49941,
+          "remote_ip": "132.226.71.123",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        },
+        {
+          "pid": 4300,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 65361,
+          "remote_ip": "147.224.151.147",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 9572,
+      "name": "java.exe",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:05:44",
+      "activity": "java.exe has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 8061. Destinations include 54.209.238.69:8061. The command line was not available.",
+      "summary": "java.exe: 1 connection to 1 public host via port 8061",
+      "public_hosts": [
+        "54.209.238.69"
+      ],
+      "connections": [
+        {
+          "pid": 9572,
+          "state": "SYN_SENT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56199,
+          "remote_ip": "54.209.238.69",
+          "remote_port": 8061,
+          "service": "TCP 8061",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 3604,
+      "name": "MsMpEng.exe",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:01:19",
+      "activity": "MsMpEng.exe has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Destinations include 172.178.160.17:443. The command line was not available.",
+      "summary": "MsMpEng.exe: 1 connection to 1 public host via port 443 (HTTPS)",
+      "public_hosts": [
+        "172.178.160.17"
+      ],
+      "connections": [
+        {
+          "pid": 3604,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 56164,
+          "remote_ip": "172.178.160.17",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 12104,
+      "name": "SearchApp.exe",
+      "path": "C:\\WINDOWS\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+      "user": "DESKTOP-NN786F9\\admin",
+      "command_line": "\"C:\\WINDOWS\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe\" -ServerName:CortanaUI.AppX8z9r6jm96hw4bsbneegw0kyxx296wr9t.mca",
+      "description": "Search application",
+      "product": "Microsoft\u00ae Windows\u00ae Operating System",
+      "company": "Microsoft Corporation",
+      "started": "2026-12-07 12:41:29",
+      "activity": "Search application, Microsoft\u00ae Windows\u00ae Operating System, Microsoft Corporation has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Destinations include 104.212.67.194:443. The command line is included below.",
+      "summary": "Search application, Microsoft\u00ae Windows\u00ae Operating System, Microsoft Corporation: 1 connection to 1 public host via port 443 (HTTPS)",
+      "public_hosts": [
+        "104.212.67.194"
+      ],
+      "connections": [
+        {
+          "pid": 12104,
+          "state": "CLOSE_WAIT",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 54953,
+          "remote_ip": "104.212.67.194",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    },
+    {
+      "pid": 3704,
+      "name": "svchost.exe",
+      "path": "",
+      "user": "",
+      "command_line": "",
+      "description": "",
+      "product": "",
+      "company": "",
+      "started": "2026-12-05 01:01:19",
+      "activity": "svchost.exe has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Destinations include 20.59.87.226:443. The command line was not available.",
+      "summary": "svchost.exe: 1 connection to 1 public host via port 443 (HTTPS)",
+      "public_hosts": [
+        "20.59.87.226"
+      ],
+      "connections": [
+        {
+          "pid": 3704,
+          "state": "ESTABLISHED",
+          "direction": "outbound",
+          "local_ip": "192.168.128.50",
+          "local_port": 65355,
+          "remote_ip": "20.59.87.226",
+          "remote_port": 443,
+          "service": "HTTPS",
+          "remote_name": ""
+        }
+      ]
+    }
+  ]
+}

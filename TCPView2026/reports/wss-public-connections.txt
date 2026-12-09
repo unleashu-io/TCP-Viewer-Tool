@@ -1,0 +1,170 @@
+﻿WSS Monitoring Server — processes connected to public IP addresses
+Computer: DESKTOP-NN786F9
+Collected: 2026-12-08 16:08:07 Central Standard Time
+Elevation: not administrator
+Processes: 10
+Public TCP connections shown: 26
+Unattributed sockets (PID 0): 3
+Inbound public connections hidden: 0
+
+Overview
+- Cursor.exe (PID 12800, DESKTOP-NN786F9\admin): 7 connections, 5 public hosts. Grok Build (Cursor.exe): 7 connections to 5 public hosts via port 443 (HTTPS) x7
+- java.exe (PID 5784, LocalSystem): 5 connections, 1 public host. ManageEngine Key Manager Plus (java.exe): 5 connections to 1 public host via port 443 (HTTPS) x5
+- Cursor.exe (PID 18008, DESKTOP-NN786F9\admin): 4 connections, 2 public hosts. Grok Build (Cursor.exe): 4 connections to 2 public hosts via port 443 (HTTPS) x4
+- Cursor.exe (PID 13260, DESKTOP-NN786F9\admin): 2 connections, 2 public hosts. Grok Build (Cursor.exe): 2 connections to 2 public hosts via port 443 (HTTPS) x2
+- java.exe (PID 5372, LocalSystem): 2 connections, 2 public hosts. ManageEngine Analytics Plus Server (java.exe): 2 connections to 2 public hosts via port 443 (HTTPS) x2
+- SRManager.exe (PID 4300, LocalSystem): 2 connections, 2 public hosts. Splashtop® Remote Service (SRManager.exe): 2 connections to 2 public hosts via port 443 (HTTPS) x2
+- java.exe (PID 9572, LocalSystem): 1 connection, 1 public host. ManageEngine OpManager Probe-WSS (java.exe): 1 connection to 1 public host via port 8061
+- MsMpEng.exe (PID 3604, LocalSystem): 1 connection, 1 public host. Microsoft Defender Antivirus Service (MsMpEng.exe): 1 connection to 1 public host via port 443 (HTTPS)
+- SearchApp.exe (PID 12104, DESKTOP-NN786F9\admin): 1 connection, 1 public host. Search application (SearchApp.exe): 1 connection to 1 public host via port 443 (HTTPS)
+- svchost.exe (PID 3704, LocalSystem): 1 connection, 1 public host. Windows Push Notifications System Service (svchost.exe): 1 connection to 1 public host via port 443 (HTTPS)
+
+------------------------------------------------------------------------------
+Cursor.exe    PID 12800    DESKTOP-NN786F9\admin
+What it is: Grok Build, Anysphere
+What it is doing: Grok Build (Cursor.exe) has 7 TCP connections to 5 public addresses (7 outbound). Remote ports: port 443 (HTTPS) x7. Connection state is ESTABLISHED: the session is open. Destinations include 100.30.82.226:443, 104.18.19.125:443, 34.229.67.192:443, 52.21.130.202:443, 98.95.185.24:443. The command line is included below.
+Parent: Cursor.exe (PID 17504)
+Image: C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe
+Started: 2026-12-08 15:21:35
+Command: "C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir="C:\Users\admin\AppData\Roaming\Cursor" --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle= ... [truncated in this view; full text is in CSV and JSON]
+
+  ESTABLISHED  outbound 192.168.128.50:55817 -> 100.30.82.226:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:56584 -> 100.30.82.226:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55241 -> 104.18.19.125:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:56223 -> 34.229.67.192:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55247 -> 52.21.130.202:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55368 -> 52.21.130.202:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:56709 -> 98.95.185.24:443  HTTPS
+
+------------------------------------------------------------------------------
+java.exe    PID 5784    LocalSystem
+What it is: ManageEngine Key Manager Plus
+What it is doing: ManageEngine Key Manager Plus (java.exe) has 5 TCP connections to 1 public address (5 outbound). Remote ports: port 443 (HTTPS) x5. Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. It was started by wrapper.exe (PID 3300), which is the Windows service ManageEngine Key Manager Plus, running as LocalSystem. Destinations include 45.60.121.229:443. The process command line was not readable. The Windows service command is included below.
+Windows service: ManageEngine Key Manager Plus
+Parent: wrapper.exe (PID 3300)
+Service image: C:\Program Files\ManageEngine\KeyManager\bin\wrapper.exe
+Started: 2026-12-05 01:01:22
+Service command: "C:\Program Files\ManageEngine\KeyManager\bin\wrapper.exe" -s "C:\Program Files\ManageEngine\KeyManager\conf\wrapper.conf"
+
+  CLOSE_WAIT   outbound 192.168.128.50:49806 -> 45.60.121.229:443  HTTPS
+  CLOSE_WAIT   outbound 192.168.128.50:50270 -> 45.60.121.229:443  HTTPS
+  CLOSE_WAIT   outbound 192.168.128.50:50273 -> 45.60.121.229:443  HTTPS
+  CLOSE_WAIT   outbound 192.168.128.50:50275 -> 45.60.121.229:443  HTTPS
+  CLOSE_WAIT   outbound 192.168.128.50:55253 -> 45.60.121.229:443  HTTPS
+
+------------------------------------------------------------------------------
+Cursor.exe    PID 18008    DESKTOP-NN786F9\admin
+What it is: Grok Build, Anysphere
+What it is doing: Grok Build (Cursor.exe) has 4 TCP connections to 2 public addresses (4 outbound). Remote ports: port 443 (HTTPS) x4. Connection state is ESTABLISHED: the session is open. Destinations include 104.18.18.125:443, 52.21.130.202:443. The command line is included below.
+Parent: Cursor.exe (PID 17504)
+Image: C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe
+Started: 2026-12-08 15:20:48
+Command: "C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --user-data-dir="C:\Users\admin\AppData\Roaming\Cursor" --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uu ... [truncated in this view; full text is in CSV and JSON]
+
+  ESTABLISHED  outbound 192.168.128.50:55805 -> 104.18.18.125:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55184 -> 52.21.130.202:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55186 -> 52.21.130.202:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55187 -> 52.21.130.202:443  HTTPS
+
+------------------------------------------------------------------------------
+Cursor.exe    PID 13260    DESKTOP-NN786F9\admin
+What it is: Grok Build, Anysphere
+What it is doing: Grok Build (Cursor.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is ESTABLISHED: the session is open. Destinations include 104.18.19.125:443, 34.225.159.174:443. The command line is included below.
+Parent: Cursor.exe (PID 17504)
+Image: C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe
+Started: 2026-12-08 15:25:26
+Command: "C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir="C:\Users\admin\AppData\Roaming\Cursor" --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle= ... [truncated in this view; full text is in CSV and JSON]
+
+  ESTABLISHED  outbound 192.168.128.50:55477 -> 104.18.19.125:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:55493 -> 34.225.159.174:443  HTTPS
+
+------------------------------------------------------------------------------
+java.exe    PID 5372    LocalSystem
+What it is: ManageEngine Analytics Plus Server
+What it is doing: ManageEngine Analytics Plus Server (java.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. It was started by wrapper.exe (PID 3328), which is the Windows service ManageEngine Analytics Plus Server, running as LocalSystem. Destinations include 104.18.7.201:443, 204.141.42.107:443. The process command line was not readable. The Windows service command is included below.
+Windows service: ManageEngine Analytics Plus Server
+Parent: wrapper.exe (PID 3328)
+Service image: C:\Program Files\ManageEngine\AnalyticsPlus\bin\wrapper.exe
+Started: 2026-12-05 01:01:21
+Service command: "C:\Program Files\ManageEngine\AnalyticsPlus\bin\wrapper.exe" -s "C:\Program Files\ManageEngine\AnalyticsPlus\conf\wrapper.conf"
+
+  CLOSE_WAIT   outbound 192.168.128.50:49801 -> 104.18.7.201:443  HTTPS
+  CLOSE_WAIT   outbound 192.168.128.50:49800 -> 204.141.42.107:443  HTTPS
+
+------------------------------------------------------------------------------
+SRManager.exe    PID 4300    LocalSystem
+What it is: Splashtop® Remote Service
+What it is doing: Splashtop® Remote Service (SRManager.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is ESTABLISHED: the session is open. It was started by SRService.exe (PID 3520), which is the Windows service Splashtop® Remote Service, running as LocalSystem. Destinations include 132.226.71.123:443, 147.224.151.147:443. The process command line was not readable. The Windows service command is included below.
+Windows service: Splashtop® Remote Service
+Parent: SRService.exe (PID 3520)
+Service image: C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SRService.exe
+Started: 2026-12-05 01:01:20
+Service command: "C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SRService.exe"
+
+  ESTABLISHED  outbound 192.168.128.50:49941 -> 132.226.71.123:443  HTTPS
+  ESTABLISHED  outbound 192.168.128.50:65361 -> 147.224.151.147:443  HTTPS
+
+------------------------------------------------------------------------------
+java.exe    PID 9572    LocalSystem
+What it is: ManageEngine OpManager Probe-WSS
+What it is doing: ManageEngine OpManager Probe-WSS (java.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 8061. Connection state is SYN_SENT: this computer is still trying to open the connection. It was started by wrapper.exe (PID 3452), which is the Windows service ManageEngine OpManager Probe-WSS, running as LocalSystem. Destinations include 54.209.238.69:8061. The process command line was not readable. The Windows service command is included below.
+Windows service: ManageEngine OpManager Probe-WSS
+Parent: wrapper.exe (PID 3452)
+Service image: C:\Program Files\ManageEngine\OpManagerProbe\bin\wrapper.exe
+Started: 2026-12-05 01:05:44
+Service command: "C:\Program Files\ManageEngine\OpManagerProbe\bin\wrapper.exe" -s "C:\Program Files\ManageEngine\OpManagerProbe\conf\wrapper.conf"
+
+  SYN_SENT     outbound 192.168.128.50:56783 -> 54.209.238.69:8061  TCP 8061
+
+------------------------------------------------------------------------------
+MsMpEng.exe    PID 3604    LocalSystem
+What it is: Microsoft Defender Antivirus Service — Microsoft Defender Antimalware Service, Microsoft® Windows® Operating System, Microsoft Corporation
+What it is doing: Microsoft Defender Antivirus Service (MsMpEng.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. This process is the Windows service Microsoft Defender Antivirus Service, running as LocalSystem. Destinations include 172.178.160.19:443. The process command line was not readable. The Windows service command is included below.
+Windows service: Microsoft Defender Antivirus Service
+Image: C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe
+Started: 2026-12-05 01:01:19
+Service command: "C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe"
+
+  ESTABLISHED  outbound 192.168.128.50:56782 -> 172.178.160.19:443  HTTPS
+
+------------------------------------------------------------------------------
+SearchApp.exe    PID 12104    DESKTOP-NN786F9\admin
+What it is: Search application, Microsoft® Windows® Operating System, Microsoft Corporation
+What it is doing: Search application (SearchApp.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. Destinations include 104.212.67.194:443. The command line is included below.
+Parent: svchost.exe (PID 880)
+Image: C:\WINDOWS\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe
+Started: 2026-12-07 12:41:29
+Command: "C:\WINDOWS\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe" -ServerName:CortanaUI.AppX8z9r6jm96hw4bsbneegw0kyxx296wr9t.mca
+
+  CLOSE_WAIT   outbound 192.168.128.50:54953 -> 104.212.67.194:443  HTTPS
+
+------------------------------------------------------------------------------
+svchost.exe    PID 3704    LocalSystem
+What it is: Windows Push Notifications System Service — Host Process for Windows Services, Microsoft® Windows® Operating System, Microsoft Corporation
+What it is doing: Windows Push Notifications System Service (svchost.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. This process is the Windows service Windows Push Notifications System Service, running as LocalSystem. Destinations include 20.59.87.226:443. The process command line was not readable. The Windows service command is included below.
+Windows service: Windows Push Notifications System Service
+Image: C:\WINDOWS\system32\svchost.exe
+Started: 2026-12-05 01:01:19
+Service command: C:\WINDOWS\system32\svchost.exe -k netsvcs -p
+
+  ESTABLISHED  outbound 192.168.128.50:65355 -> 20.59.87.226:443  HTTPS
+
+------------------------------------------------------------------------------
+Unattributed sockets (PID 0)
+Windows reported these sockets under PID 0. The process that opened them has already closed them. They are recent public destinations, not a live process.
+
+  TIME_WAIT    outbound 192.168.128.50:56702 -> 172.178.160.19:443  HTTPS
+  TIME_WAIT    outbound 192.168.128.50:56738 -> 3.171.153.56:443  HTTPS
+  TIME_WAIT    outbound 192.168.128.50:56737 -> 35.71.175.14:443  HTTPS
+
+------------------------------------------------------------------------------
+Notes
+- Public means globally routable. Private, loopback, link-local, CGNAT (100.64.0.0/10), multicast, and documentation ranges are omitted.
+- Outbound means this computer connected toward that address. Peer means both ports are ephemeral, so the side that opened the connection is not visible; those rows are included because the remote address is public.
+- Activity comes from the executable description, the Windows service that started the process, the command line, and the public TCP endpoints open at collection time. Packet contents are not inspected.
+- A process hosted by svchost can contain several services. The TCP table names the process, not the individual service inside it, when more than one is hosted.
+- Sockets reported as PID 0 are listed as unattributed. Windows does that after the owning process has closed the connection, usually while it is in TIME_WAIT.
+- UDP endpoints are omitted. Windows does not store a remote address for them.
+- The dynamic-port cutoff used to judge direction is 49152.
+- Inbound connections from public clients are hidden (0). Pass --include-inbound to list them.
+- This prompt is not elevated. Some image paths and process command lines are blank. Service names still come from the service list and the parent process. Re-run from an elevated command prompt to fill in every command line.

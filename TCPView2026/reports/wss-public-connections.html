@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSS Monitoring Server public connections</title>
+<style>
+:root {
+  --ink: #152033;
+  --muted: #5d6b82;
+  --line: #e6ebf2;
+  --accent: #1d4ed8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 40px 28px 80px; }
+.hero { padding-bottom: 8px; }
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.lede { margin: 8px 0 0; color: var(--muted); }
+.meta {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.meta strong { color: var(--ink); font-weight: 650; }
+h2 { margin: 0; font-size: 1.12rem; letter-spacing: -0.02em; }
+.process {
+  padding: 28px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.empty { color: var(--muted); }
+.proc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+}
+.pid { color: var(--muted); font-weight: 550; font-size: 0.92rem; }
+.count { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.identity { margin: 8px 0 0; font-weight: 650; }
+.activity { margin: 6px 0 0; color: #334155; }
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 18px;
+  row-gap: 8px;
+  align-items: baseline;
+  margin: 14px 0 4px;
+  font-size: 0.9rem;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; margin: 8px -6px 12px; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 650;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 0.92rem;
+}
+tr:last-child td { border-bottom: 0; }
+.num { font-variant-numeric: tabular-nums; color: var(--muted); }
+.mono {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+.subtle { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.pill-ok { background: #e5f6ec; color: #087443; }
+.pill-wait { background: #fff6db; color: #946200; }
+.pill-warn { background: #ffeceb; color: #b42318; }
+.pill-muted { background: #eef2f6; color: #526277; }
+.pill-out { background: #e8f0ff; color: #1d4ed8; }
+.pill-in { background: #f3e8ff; color: #6d28d9; }
+details { margin: 8px 0 4px; }
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--line);
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #243044;
+}
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 14px;
+  margin-top: 18px;
+}
+.find input {
+  flex: 1 1 220px;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 8px 0;
+  outline: none;
+}
+.find input:focus { border-bottom-color: var(--accent); }
+.criterion {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.criterion select {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 8px 2px;
+  margin-left: 6px;
+  cursor: pointer;
+  outline: none;
+}
+.criterion select:focus { border-bottom-color: var(--accent); }
+.find-count { margin: 8px 0 0; color: var(--muted); font-size: 0.85rem; }
+.notes {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.notes h2 { margin-bottom: 8px; color: var(--ink); }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 6px; }
+@media (max-width: 800px) {
+  .wrap { padding: 28px 18px 64px; }
+  .proc-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  h1 { font-size: 1.55rem; }
+}
+@media (max-width: 560px) {
+  .facts { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<p class="eyebrow">Public connections</p>
+<h1>WSS Monitoring Server</h1>
+<p class="lede">Processes on this computer with a TCP connection to a public IP address, and what each one is doing.</p>
+<p class="meta">
+<strong>DESKTOP-NN786F9</strong>
+ · 2026-12-08 16:11:43 Central Standard Time
+ · Not elevated
+ · 11 processes
+ · 27 public connections
+ · 1 unattributed
+ · 0 inbound hidden
+</p>
+<form class="find" role="search">
+<input id="q" type="search" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false">
+<label class="criterion">in
+<select id="field" aria-label="Search criteria">
+<option value="all">all fields</option>
+<option value="process">process</option>
+<option value="pid">PID</option>
+<option value="user">user</option>
+<option value="winservice">Windows service</option>
+<option value="state">state</option>
+<option value="direction">direction</option>
+<option value="address">IP address</option>
+<option value="port">port</option>
+<option value="service">port service</option>
+<option value="host">remote name</option>
+</select>
+</label>
+</form>
+<p class="find-count" id="find-count" hidden></p>
+<p class="empty" id="no-matches" hidden>Nothing matches that search.</p>
+</header>
+<section class="process" data-process="Cursor.exe" data-pid="12800" data-user="DESKTOP-NN786F9\admin" data-winservice="" data-search="Cursor.exe 12800 DESKTOP-NN786F9\admin Grok Build, Anysphere Grok Build (Cursor.exe) has 7 TCP connections to 5 public addresses (7 outbound). Remote ports: port 443 (HTTPS) x7. Connection state is ESTABLISHED: the session is open. Destinations include 100.30.82.226:443, 104.18.19.125:443, 34.229.67.192:443, 52.21.130.202:443, 98.95.185.24:443. The command line is included below. Cursor.exe C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe &quot;C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe&quot; --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir=&quot;C:\Users\admin\AppData\Roaming\Cursor&quot; --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708991934122588 --mojo-platform-channel-handle=4356 /prefetch:8"><div class="proc-head"><h2>Cursor.exe <span class="pid">PID 12800</span></h2><div class="count">7 connections · 5 public hosts</div></div><p class="identity">Grok Build, Anysphere</p><p class="activity">Grok Build (Cursor.exe) has 7 TCP connections to 5 public addresses (7 outbound). Remote ports: port 443 (HTTPS) x7. Connection state is ESTABLISHED: the session is open. Destinations include 100.30.82.226:443, 104.18.19.125:443, 34.229.67.192:443, 52.21.130.202:443, 98.95.185.24:443. The command line is included below.</p><dl class="facts"><dt>Parent</dt><dd>Cursor.exe (PID 17504)</dd><dt>User</dt><dd>DESKTOP-NN786F9\admin</dd><dt>Image</dt><dd>C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe</dd><dt>Started</dt><dd>2026-12-08 15:21:35</dd></dl><details><summary>Command line</summary><pre>&quot;C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe&quot; --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir=&quot;C:\Users\admin\AppData\Roaming\Cursor&quot; --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708991934122588 --mojo-platform-channel-handle=4356 /prefetch:8</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 100.30.82.226" data-port="55817 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55817 100.30.82.226:443 HTTPS 192.168.128.50 100.30.82.226 55817 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55817</td><td><div class="mono">100.30.82.226:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 100.30.82.226" data-port="56584 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:56584 100.30.82.226:443 HTTPS 192.168.128.50 100.30.82.226 56584 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56584</td><td><div class="mono">100.30.82.226:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 104.18.19.125" data-port="55241 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55241 104.18.19.125:443 HTTPS 192.168.128.50 104.18.19.125 55241 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55241</td><td><div class="mono">104.18.19.125:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 34.229.67.192" data-port="56223 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:56223 34.229.67.192:443 HTTPS 192.168.128.50 34.229.67.192 56223 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56223</td><td><div class="mono">34.229.67.192:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 52.21.130.202" data-port="55247 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55247 52.21.130.202:443 HTTPS 192.168.128.50 52.21.130.202 55247 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55247</td><td><div class="mono">52.21.130.202:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 52.21.130.202" data-port="55368 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55368 52.21.130.202:443 HTTPS 192.168.128.50 52.21.130.202 55368 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55368</td><td><div class="mono">52.21.130.202:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 98.95.185.24" data-port="56709 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:56709 98.95.185.24:443 HTTPS 192.168.128.50 98.95.185.24 56709 443 Cursor.exe 12800 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56709</td><td><div class="mono">98.95.185.24:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="java.exe" data-pid="5784" data-user="LocalSystem" data-winservice="ManageEngine Key Manager Plus" data-search="java.exe 5784 LocalSystem ManageEngine Key Manager Plus ManageEngine Key Manager Plus (java.exe) has 5 TCP connections to 1 public address (5 outbound). Remote ports: port 443 (HTTPS) x5. Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. It was started by wrapper.exe (PID 3300), which is the Windows service ManageEngine Key Manager Plus, running as LocalSystem. Destinations include 45.60.121.229:443. The process command line was not readable. The Windows service command is included below. ManageEngine Key Manager Plus wrapper.exe C:\Program Files\ManageEngine\KeyManager\bin\wrapper.exe &quot;C:\Program Files\ManageEngine\KeyManager\bin\wrapper.exe&quot; -s &quot;C:\Program Files\ManageEngine\KeyManager\conf\wrapper.conf&quot;"><div class="proc-head"><h2>java.exe <span class="pid">PID 5784</span></h2><div class="count">5 connections · 1 public host</div></div><p class="identity">ManageEngine Key Manager Plus</p><p class="activity">ManageEngine Key Manager Plus (java.exe) has 5 TCP connections to 1 public address (5 outbound). Remote ports: port 443 (HTTPS) x5. Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. It was started by wrapper.exe (PID 3300), which is the Windows service ManageEngine Key Manager Plus, running as LocalSystem. Destinations include 45.60.121.229:443. The process command line was not readable. The Windows service command is included below.</p><dl class="facts"><dt>Windows service</dt><dd>ManageEngine Key Manager Plus</dd><dt>Parent</dt><dd>wrapper.exe (PID 3300)</dd><dt>User</dt><dd>LocalSystem</dd><dt>Service image</dt><dd>C:\Program Files\ManageEngine\KeyManager\bin\wrapper.exe</dd><dt>Started</dt><dd>2026-12-05 01:01:22</dd></dl><details><summary>Service command</summary><pre>&quot;C:\Program Files\ManageEngine\KeyManager\bin\wrapper.exe&quot; -s &quot;C:\Program Files\ManageEngine\KeyManager\conf\wrapper.conf&quot;</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 45.60.121.229" data-port="49806 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:49806 45.60.121.229:443 HTTPS 192.168.128.50 45.60.121.229 49806 443 java.exe 5784 LocalSystem ManageEngine Key Manager Plus"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:49806</td><td><div class="mono">45.60.121.229:443</div></td><td>HTTPS</td></tr><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 45.60.121.229" data-port="50270 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:50270 45.60.121.229:443 HTTPS 192.168.128.50 45.60.121.229 50270 443 java.exe 5784 LocalSystem ManageEngine Key Manager Plus"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:50270</td><td><div class="mono">45.60.121.229:443</div></td><td>HTTPS</td></tr><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 45.60.121.229" data-port="50273 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:50273 45.60.121.229:443 HTTPS 192.168.128.50 45.60.121.229 50273 443 java.exe 5784 LocalSystem ManageEngine Key Manager Plus"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:50273</td><td><div class="mono">45.60.121.229:443</div></td><td>HTTPS</td></tr><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 45.60.121.229" data-port="50275 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:50275 45.60.121.229:443 HTTPS 192.168.128.50 45.60.121.229 50275 443 java.exe 5784 LocalSystem ManageEngine Key Manager Plus"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:50275</td><td><div class="mono">45.60.121.229:443</div></td><td>HTTPS</td></tr><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 45.60.121.229" data-port="55253 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:55253 45.60.121.229:443 HTTPS 192.168.128.50 45.60.121.229 55253 443 java.exe 5784 LocalSystem ManageEngine Key Manager Plus"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55253</td><td><div class="mono">45.60.121.229:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="Cursor.exe" data-pid="18008" data-user="DESKTOP-NN786F9\admin" data-winservice="" data-search="Cursor.exe 18008 DESKTOP-NN786F9\admin Grok Build, Anysphere Grok Build (Cursor.exe) has 4 TCP connections to 2 public addresses (4 outbound). Remote ports: port 443 (HTTPS) x4. Connection state is ESTABLISHED: the session is open. Destinations include 104.18.18.125:443, 52.21.130.202:443. The command line is included below. Cursor.exe C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe &quot;C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe&quot; --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --user-data-dir=&quot;C:\Users\admin\AppData\Roaming\Cursor&quot; --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2064 /prefetch:3"><div class="proc-head"><h2>Cursor.exe <span class="pid">PID 18008</span></h2><div class="count">4 connections · 2 public hosts</div></div><p class="identity">Grok Build, Anysphere</p><p class="activity">Grok Build (Cursor.exe) has 4 TCP connections to 2 public addresses (4 outbound). Remote ports: port 443 (HTTPS) x4. Connection state is ESTABLISHED: the session is open. Destinations include 104.18.18.125:443, 52.21.130.202:443. The command line is included below.</p><dl class="facts"><dt>Parent</dt><dd>Cursor.exe (PID 17504)</dd><dt>User</dt><dd>DESKTOP-NN786F9\admin</dd><dt>Image</dt><dd>C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe</dd><dt>Started</dt><dd>2026-12-08 15:20:48</dd></dl><details><summary>Command line</summary><pre>&quot;C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe&quot; --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --user-data-dir=&quot;C:\Users\admin\AppData\Roaming\Cursor&quot; --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2064 /prefetch:3</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 104.18.18.125" data-port="55805 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55805 104.18.18.125:443 HTTPS 192.168.128.50 104.18.18.125 55805 443 Cursor.exe 18008 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55805</td><td><div class="mono">104.18.18.125:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 52.21.130.202" data-port="55184 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55184 52.21.130.202:443 HTTPS 192.168.128.50 52.21.130.202 55184 443 Cursor.exe 18008 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55184</td><td><div class="mono">52.21.130.202:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 52.21.130.202" data-port="55186 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55186 52.21.130.202:443 HTTPS 192.168.128.50 52.21.130.202 55186 443 Cursor.exe 18008 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55186</td><td><div class="mono">52.21.130.202:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 52.21.130.202" data-port="55187 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55187 52.21.130.202:443 HTTPS 192.168.128.50 52.21.130.202 55187 443 Cursor.exe 18008 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55187</td><td><div class="mono">52.21.130.202:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="Cursor.exe" data-pid="13260" data-user="DESKTOP-NN786F9\admin" data-winservice="" data-search="Cursor.exe 13260 DESKTOP-NN786F9\admin Grok Build, Anysphere Grok Build (Cursor.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is ESTABLISHED: the session is open. Destinations include 104.18.19.125:443, 34.225.159.174:443. The command line is included below. Cursor.exe C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe &quot;C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe&quot; --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir=&quot;C:\Users\admin\AppData\Roaming\Cursor&quot; --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708996619331833 --mojo-platform-channel-handle=5268 /prefetch:8"><div class="proc-head"><h2>Cursor.exe <span class="pid">PID 13260</span></h2><div class="count">2 connections · 2 public hosts</div></div><p class="identity">Grok Build, Anysphere</p><p class="activity">Grok Build (Cursor.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is ESTABLISHED: the session is open. Destinations include 104.18.19.125:443, 34.225.159.174:443. The command line is included below.</p><dl class="facts"><dt>Parent</dt><dd>Cursor.exe (PID 17504)</dd><dt>User</dt><dd>DESKTOP-NN786F9\admin</dd><dt>Image</dt><dd>C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe</dd><dt>Started</dt><dd>2026-12-08 15:25:26</dd></dl><details><summary>Command line</summary><pre>&quot;C:\Users\admin\AppData\Local\Programs\cursor\Cursor.exe&quot; --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --dns-result-order=ipv4first --experimental-network-inspection --inspect-port=0 --user-data-dir=&quot;C:\Users\admin\AppData\Roaming\Cursor&quot; --standard-schemes=vscode-webview,vscode-file,cursor-file,mg-media,mg-canvas,cursor-rpc-devtools --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,vscode-managed-remote-resource,cursor-rpc-devtools --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,cursor-file,mg-media,mg-canvas,vscode-managed-remote-resource,cursor-rpc-devtools --service-worker-schemes=vscode-webview --streaming-schemes=mg-media --code-cache-schemes=vscode-webview,vscode-file,cursor-file --extension-schemes=cursor-file --field-trial-handle=1896,i,14446406529011897629,14132147163572827017,262144 --enable-features=AlwaysLogLOAFURL,DocumentPolicyIncludeJSCallStacksInCrashReports,PdfUseShowSaveFilePicker --disable-features=AccessibilityBlockFlowIterator,CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,HideCursorWhileTyping,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1900,i,17104761771492511266,6737601031820474845,4 --trace-process-track-uuid=3190708996619331833 --mojo-platform-channel-handle=5268 /prefetch:8</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 104.18.19.125" data-port="55477 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55477 104.18.19.125:443 HTTPS 192.168.128.50 104.18.19.125 55477 443 Cursor.exe 13260 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55477</td><td><div class="mono">104.18.19.125:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 34.225.159.174" data-port="55493 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:55493 34.225.159.174:443 HTTPS 192.168.128.50 34.225.159.174 55493 443 Cursor.exe 13260 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:55493</td><td><div class="mono">34.225.159.174:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="java.exe" data-pid="5372" data-user="LocalSystem" data-winservice="ManageEngine Analytics Plus Server" data-search="java.exe 5372 LocalSystem ManageEngine Analytics Plus Server ManageEngine Analytics Plus Server (java.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. It was started by wrapper.exe (PID 3328), which is the Windows service ManageEngine Analytics Plus Server, running as LocalSystem. Destinations include 104.18.7.201:443, 204.141.42.107:443. The process command line was not readable. The Windows service command is included below. ManageEngine Analytics Plus Server wrapper.exe C:\Program Files\ManageEngine\AnalyticsPlus\bin\wrapper.exe &quot;C:\Program Files\ManageEngine\AnalyticsPlus\bin\wrapper.exe&quot; -s &quot;C:\Program Files\ManageEngine\AnalyticsPlus\conf\wrapper.conf&quot;"><div class="proc-head"><h2>java.exe <span class="pid">PID 5372</span></h2><div class="count">2 connections · 2 public hosts</div></div><p class="identity">ManageEngine Analytics Plus Server</p><p class="activity">ManageEngine Analytics Plus Server (java.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. It was started by wrapper.exe (PID 3328), which is the Windows service ManageEngine Analytics Plus Server, running as LocalSystem. Destinations include 104.18.7.201:443, 204.141.42.107:443. The process command line was not readable. The Windows service command is included below.</p><dl class="facts"><dt>Windows service</dt><dd>ManageEngine Analytics Plus Server</dd><dt>Parent</dt><dd>wrapper.exe (PID 3328)</dd><dt>User</dt><dd>LocalSystem</dd><dt>Service image</dt><dd>C:\Program Files\ManageEngine\AnalyticsPlus\bin\wrapper.exe</dd><dt>Started</dt><dd>2026-12-05 01:01:21</dd></dl><details><summary>Service command</summary><pre>&quot;C:\Program Files\ManageEngine\AnalyticsPlus\bin\wrapper.exe&quot; -s &quot;C:\Program Files\ManageEngine\AnalyticsPlus\conf\wrapper.conf&quot;</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 104.18.7.201" data-port="49801 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:49801 104.18.7.201:443 HTTPS 192.168.128.50 104.18.7.201 49801 443 java.exe 5372 LocalSystem ManageEngine Analytics Plus Server"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:49801</td><td><div class="mono">104.18.7.201:443</div></td><td>HTTPS</td></tr><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 204.141.42.107" data-port="49800 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:49800 204.141.42.107:443 HTTPS 192.168.128.50 204.141.42.107 49800 443 java.exe 5372 LocalSystem ManageEngine Analytics Plus Server"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:49800</td><td><div class="mono">204.141.42.107:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="SRManager.exe" data-pid="4300" data-user="LocalSystem" data-winservice="Splashtop® Remote Service" data-search="SRManager.exe 4300 LocalSystem Splashtop® Remote Service Splashtop® Remote Service (SRManager.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is ESTABLISHED: the session is open. It was started by SRService.exe (PID 3520), which is the Windows service Splashtop® Remote Service, running as LocalSystem. Destinations include 132.226.71.123:443, 147.224.151.147:443. The process command line was not readable. The Windows service command is included below. Splashtop® Remote Service SRService.exe C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SRService.exe &quot;C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SRService.exe&quot;"><div class="proc-head"><h2>SRManager.exe <span class="pid">PID 4300</span></h2><div class="count">2 connections · 2 public hosts</div></div><p class="identity">Splashtop® Remote Service</p><p class="activity">Splashtop® Remote Service (SRManager.exe) has 2 TCP connections to 2 public addresses (2 outbound). Remote ports: port 443 (HTTPS) x2. Connection state is ESTABLISHED: the session is open. It was started by SRService.exe (PID 3520), which is the Windows service Splashtop® Remote Service, running as LocalSystem. Destinations include 132.226.71.123:443, 147.224.151.147:443. The process command line was not readable. The Windows service command is included below.</p><dl class="facts"><dt>Windows service</dt><dd>Splashtop® Remote Service</dd><dt>Parent</dt><dd>SRService.exe (PID 3520)</dd><dt>User</dt><dd>LocalSystem</dd><dt>Service image</dt><dd>C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SRService.exe</dd><dt>Started</dt><dd>2026-12-05 01:01:20</dd></dl><details><summary>Service command</summary><pre>&quot;C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SRService.exe&quot;</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 132.226.71.123" data-port="49941 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:49941 132.226.71.123:443 HTTPS 192.168.128.50 132.226.71.123 49941 443 SRManager.exe 4300 LocalSystem Splashtop® Remote Service"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:49941</td><td><div class="mono">132.226.71.123:443</div></td><td>HTTPS</td></tr><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 147.224.151.147" data-port="65361 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:65361 147.224.151.147:443 HTTPS 192.168.128.50 147.224.151.147 65361 443 SRManager.exe 4300 LocalSystem Splashtop® Remote Service"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:65361</td><td><div class="mono">147.224.151.147:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="chrome.exe" data-pid="6804" data-user="DESKTOP-NN786F9\admin" data-winservice="" data-search="chrome.exe 6804 DESKTOP-NN786F9\admin Google Chrome, Google LLC Google Chrome (chrome.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. Destinations include 76.76.21.21:443. The command line is included below. chrome.exe C:\Program Files\Google\Chrome\Application\chrome.exe &quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot; --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --metrics-shmem-handle=2428,i,5312283507002976191,12944457220691397360,524288 --field-trial-handle=2124,i,15490080132188428458,16817559888198697534,262144 --variations-seed-version --pseudonymization-salt-handle=2136,i,15000904511123489125,5687130170164799055,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2436 /prefetch:3"><div class="proc-head"><h2>chrome.exe <span class="pid">PID 6804</span></h2><div class="count">1 connection · 1 public host</div></div><p class="identity">Google Chrome, Google LLC</p><p class="activity">Google Chrome (chrome.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. Destinations include 76.76.21.21:443. The command line is included below.</p><dl class="facts"><dt>Parent</dt><dd>chrome.exe (PID 15832)</dd><dt>User</dt><dd>DESKTOP-NN786F9\admin</dd><dt>Image</dt><dd>C:\Program Files\Google\Chrome\Application\chrome.exe</dd><dt>Started</dt><dd>2026-12-07 14:12:14</dd></dl><details><summary>Command line</summary><pre>&quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot; --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --metrics-shmem-handle=2428,i,5312283507002976191,12944457220691397360,524288 --field-trial-handle=2124,i,15490080132188428458,16817559888198697534,262144 --variations-seed-version --pseudonymization-salt-handle=2136,i,15000904511123489125,5687130170164799055,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2436 /prefetch:3</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 76.76.21.21" data-port="56806 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:56806 76.76.21.21:443 HTTPS 192.168.128.50 76.76.21.21 56806 443 chrome.exe 6804 DESKTOP-NN786F9\admin"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56806</td><td><div class="mono">76.76.21.21:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="java.exe" data-pid="9572" data-user="LocalSystem" data-winservice="ManageEngine OpManager Probe-WSS" data-search="java.exe 9572 LocalSystem ManageEngine OpManager Probe-WSS ManageEngine OpManager Probe-WSS (java.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 8061. Connection state is SYN_SENT: this computer is still trying to open the connection. It was started by wrapper.exe (PID 3452), which is the Windows service ManageEngine OpManager Probe-WSS, running as LocalSystem. Destinations include 54.209.238.69:8061. The process command line was not readable. The Windows service command is included below. ManageEngine OpManager Probe-WSS wrapper.exe C:\Program Files\ManageEngine\OpManagerProbe\bin\wrapper.exe &quot;C:\Program Files\ManageEngine\OpManagerProbe\bin\wrapper.exe&quot; -s &quot;C:\Program Files\ManageEngine\OpManagerProbe\conf\wrapper.conf&quot;"><div class="proc-head"><h2>java.exe <span class="pid">PID 9572</span></h2><div class="count">1 connection · 1 public host</div></div><p class="identity">ManageEngine OpManager Probe-WSS</p><p class="activity">ManageEngine OpManager Probe-WSS (java.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 8061. Connection state is SYN_SENT: this computer is still trying to open the connection. It was started by wrapper.exe (PID 3452), which is the Windows service ManageEngine OpManager Probe-WSS, running as LocalSystem. Destinations include 54.209.238.69:8061. The process command line was not readable. The Windows service command is included below.</p><dl class="facts"><dt>Windows service</dt><dd>ManageEngine OpManager Probe-WSS</dd><dt>Parent</dt><dd>wrapper.exe (PID 3452)</dd><dt>User</dt><dd>LocalSystem</dd><dt>Service image</dt><dd>C:\Program Files\ManageEngine\OpManagerProbe\bin\wrapper.exe</dd><dt>Started</dt><dd>2026-12-05 01:05:44</dd></dl><details><summary>Service command</summary><pre>&quot;C:\Program Files\ManageEngine\OpManagerProbe\bin\wrapper.exe&quot; -s &quot;C:\Program Files\ManageEngine\OpManagerProbe\conf\wrapper.conf&quot;</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="SYN_SENT" data-direction="outbound" data-address="192.168.128.50 54.209.238.69" data-port="56891 8061" data-service="TCP 8061" data-host="" data-search="SYN_SENT outbound 192.168.128.50:56891 54.209.238.69:8061 TCP 8061 192.168.128.50 54.209.238.69 56891 8061 java.exe 9572 LocalSystem ManageEngine OpManager Probe-WSS"><td><span class="pill pill-wait">SYN_SENT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56891</td><td><div class="mono">54.209.238.69:8061</div></td><td>TCP 8061</td></tr></tbody></table></div></section><section class="process" data-process="MsMpEng.exe" data-pid="3604" data-user="LocalSystem" data-winservice="Microsoft Defender Antivirus Service" data-search="MsMpEng.exe 3604 LocalSystem Microsoft Defender Antivirus Service — Microsoft Defender Antimalware Service, Microsoft® Windows® Operating System, Microsoft Corporation Microsoft Defender Antivirus Service (MsMpEng.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. This process is the Windows service Microsoft Defender Antivirus Service, running as LocalSystem. Destinations include 172.178.160.19:443. The process command line was not readable. The Windows service command is included below. Microsoft Defender Antivirus Service C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe &quot;C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe&quot;"><div class="proc-head"><h2>MsMpEng.exe <span class="pid">PID 3604</span></h2><div class="count">1 connection · 1 public host</div></div><p class="identity">Microsoft Defender Antivirus Service — Microsoft Defender Antimalware Service, Microsoft® Windows® Operating System, Microsoft Corporation</p><p class="activity">Microsoft Defender Antivirus Service (MsMpEng.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. This process is the Windows service Microsoft Defender Antivirus Service, running as LocalSystem. Destinations include 172.178.160.19:443. The process command line was not readable. The Windows service command is included below.</p><dl class="facts"><dt>Windows service</dt><dd>Microsoft Defender Antivirus Service</dd><dt>User</dt><dd>LocalSystem</dd><dt>Image</dt><dd>C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe</dd><dt>Started</dt><dd>2026-12-05 01:01:19</dd></dl><details><summary>Service command</summary><pre>&quot;C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe&quot;</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 172.178.160.19" data-port="56889 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:56889 172.178.160.19:443 HTTPS 192.168.128.50 172.178.160.19 56889 443 MsMpEng.exe 3604 LocalSystem Microsoft Defender Antivirus Service"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56889</td><td><div class="mono">172.178.160.19:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="SearchApp.exe" data-pid="12104" data-user="DESKTOP-NN786F9\admin" data-winservice="" data-search="SearchApp.exe 12104 DESKTOP-NN786F9\admin Search application, Microsoft® Windows® Operating System, Microsoft Corporation Search application (SearchApp.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. Destinations include 104.212.67.194:443. The command line is included below. svchost.exe C:\WINDOWS\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe &quot;C:\WINDOWS\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe&quot; -ServerName:CortanaUI.AppX8z9r6jm96hw4bsbneegw0kyxx296wr9t.mca"><div class="proc-head"><h2>SearchApp.exe <span class="pid">PID 12104</span></h2><div class="count">1 connection · 1 public host</div></div><p class="identity">Search application, Microsoft® Windows® Operating System, Microsoft Corporation</p><p class="activity">Search application (SearchApp.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is CLOSE_WAIT: the remote side has closed the connection and this process has not finished closing its end. Destinations include 104.212.67.194:443. The command line is included below.</p><dl class="facts"><dt>Parent</dt><dd>svchost.exe (PID 880)</dd><dt>User</dt><dd>DESKTOP-NN786F9\admin</dd><dt>Image</dt><dd>C:\WINDOWS\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe</dd><dt>Started</dt><dd>2026-12-07 12:41:29</dd></dl><details><summary>Command line</summary><pre>&quot;C:\WINDOWS\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe&quot; -ServerName:CortanaUI.AppX8z9r6jm96hw4bsbneegw0kyxx296wr9t.mca</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="CLOSE_WAIT" data-direction="outbound" data-address="192.168.128.50 104.212.67.194" data-port="54953 443" data-service="HTTPS" data-host="" data-search="CLOSE_WAIT outbound 192.168.128.50:54953 104.212.67.194:443 HTTPS 192.168.128.50 104.212.67.194 54953 443 SearchApp.exe 12104 DESKTOP-NN786F9\admin"><td><span class="pill pill-warn">CLOSE_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:54953</td><td><div class="mono">104.212.67.194:443</div></td><td>HTTPS</td></tr></tbody></table></div></section><section class="process" data-process="svchost.exe" data-pid="3704" data-user="LocalSystem" data-winservice="Windows Push Notifications System Service" data-search="svchost.exe 3704 LocalSystem Windows Push Notifications System Service — Host Process for Windows Services, Microsoft® Windows® Operating System, Microsoft Corporation Windows Push Notifications System Service (svchost.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. This process is the Windows service Windows Push Notifications System Service, running as LocalSystem. Destinations include 20.59.87.226:443. The process command line was not readable. The Windows service command is included below. Windows Push Notifications System Service C:\WINDOWS\system32\svchost.exe C:\WINDOWS\system32\svchost.exe -k netsvcs -p"><div class="proc-head"><h2>svchost.exe <span class="pid">PID 3704</span></h2><div class="count">1 connection · 1 public host</div></div><p class="identity">Windows Push Notifications System Service — Host Process for Windows Services, Microsoft® Windows® Operating System, Microsoft Corporation</p><p class="activity">Windows Push Notifications System Service (svchost.exe) has 1 TCP connection to 1 public address (1 outbound). Remote ports: port 443 (HTTPS). Connection state is ESTABLISHED: the session is open. This process is the Windows service Windows Push Notifications System Service, running as LocalSystem. Destinations include 20.59.87.226:443. The process command line was not readable. The Windows service command is included below.</p><dl class="facts"><dt>Windows service</dt><dd>Windows Push Notifications System Service</dd><dt>User</dt><dd>LocalSystem</dd><dt>Image</dt><dd>C:\WINDOWS\system32\svchost.exe</dd><dt>Started</dt><dd>2026-12-05 01:01:19</dd></dl><details><summary>Service command</summary><pre>C:\WINDOWS\system32\svchost.exe -k netsvcs -p</pre></details><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="ESTABLISHED" data-direction="outbound" data-address="192.168.128.50 20.59.87.226" data-port="65355 443" data-service="HTTPS" data-host="" data-search="ESTABLISHED outbound 192.168.128.50:65355 20.59.87.226:443 HTTPS 192.168.128.50 20.59.87.226 65355 443 svchost.exe 3704 LocalSystem Windows Push Notifications System Service"><td><span class="pill pill-ok">ESTABLISHED</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:65355</td><td><div class="mono">20.59.87.226:443</div></td><td>HTTPS</td></tr></tbody></table></div></section>
+<section class="process" data-process="unattributed" data-pid="0" data-user="" data-winservice="" data-search="unattributed PID 0"><h2>Unattributed sockets</h2><p class="activity">Windows reported these sockets under PID 0. The process that opened them has already closed them. They are recent public destinations, not a live process.</p><div class="table-wrap"><table><thead><tr><th>State</th><th>Direction</th><th>Local</th><th>Remote</th><th>Service</th></tr></thead><tbody><tr data-state="TIME_WAIT" data-direction="outbound" data-address="192.168.128.50 172.178.160.19" data-port="56782 443" data-service="HTTPS" data-host="" data-search="TIME_WAIT outbound 192.168.128.50:56782 172.178.160.19:443 HTTPS 192.168.128.50 172.178.160.19 56782 443 unattributed 0"><td><span class="pill pill-muted">TIME_WAIT</span></td><td><span class="pill pill-out">outbound</span></td><td class="mono">192.168.128.50:56782</td><td><div class="mono">172.178.160.19:443</div></td><td>HTTPS</td></tr></tbody></table></div></section>
+<section class="notes">
+<h2>Notes</h2>
+<ul><li>Public means globally routable. Private, loopback, link-local, CGNAT (100.64.0.0/10), multicast, and documentation ranges are omitted.</li><li>Outbound means this computer connected toward that address. Peer means both ports are ephemeral, so the side that opened the connection is not visible; those rows are included because the remote address is public.</li><li>Activity comes from the executable description, the Windows service that started the process, the command line, and the public TCP endpoints open at collection time. Packet contents are not inspected.</li><li>A process hosted by svchost can contain several services. The TCP table names the process, not the individual service inside it, when more than one is hosted.</li><li>Sockets reported as PID 0 are listed as unattributed. Windows does that after the owning process has closed the connection, usually while it is in TIME_WAIT.</li><li>UDP endpoints are omitted. Windows does not store a remote address for them.</li><li>The dynamic-port cutoff used to judge direction is 49152.</li><li>Inbound connections from public clients are hidden (0). Pass --include-inbound to list them.</li><li>This prompt is not elevated. Some image paths and process command lines are blank. Service names still come from the service list and the parent process. Re-run from an elevated command prompt to fill in every command line.</li></ul>
+</section>
+</div>
+<script>
+(function () {
+  var query = document.getElementById("q");
+  var field = document.getElementById("field");
+  var status = document.getElementById("find-count");
+  var empty = document.getElementById("no-matches");
+  var rowFields = {state:1, direction:1, address:1, port:1, service:1, host:1};
+
+  function norm(value) {
+    return (value || "").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function hits(hay, q) {
+    var words = norm(q).split(" ").filter(Boolean);
+    var text = norm(hay);
+    return words.every(function (word) { return text.indexOf(word) !== -1; });
+  }
+
+  function apply() {
+    var q = query.value;
+    var chosen = field.value;
+    var sections = document.querySelectorAll("section.process");
+    var processes = 0;
+    var connections = 0;
+    var searching = norm(q).length > 0;
+    sections.forEach(function (section) {
+      var rows = section.querySelectorAll("tbody tr");
+      var processHit = hits(section.getAttribute("data-" + chosen) || "", q);
+      var allHit = hits(section.getAttribute("data-search") || "", q);
+      if (!searching) {
+        rows.forEach(function (row) { row.hidden = false; });
+        section.hidden = false;
+        processes += 1;
+        connections += rows.length;
+        return;
+      }
+      if (rowFields[chosen]) {
+        var any = false;
+        rows.forEach(function (row) {
+          var ok = hits(row.getAttribute("data-" + chosen) || "", q);
+          row.hidden = !ok;
+          if (ok) { any = true; connections += 1; }
+        });
+        section.hidden = !any;
+        if (any) processes += 1;
+        return;
+      }
+      if (chosen === "all" && !allHit) {
+        var matched = false;
+        rows.forEach(function (row) {
+          var ok = hits(row.getAttribute("data-search") || "", q);
+          row.hidden = !ok;
+          if (ok) { matched = true; connections += 1; }
+        });
+        section.hidden = !matched;
+        if (matched) processes += 1;
+        return;
+      }
+      var show = chosen === "all" ? allHit : processHit;
+      rows.forEach(function (row) { row.hidden = false; });
+      section.hidden = !show;
+      if (show) { processes += 1; connections += rows.length; }
+    });
+    status.hidden = !searching;
+    status.textContent = searching
+      ? connections + (connections === 1 ? " connection" : " connections")
+        + " in " + processes + (processes === 1 ? " process" : " processes")
+      : "";
+    empty.hidden = !searching || processes > 0;
+  }
+
+  query.addEventListener("input", apply);
+  field.addEventListener("change", apply);
+})();
+</script>
+</body>
+</html>
