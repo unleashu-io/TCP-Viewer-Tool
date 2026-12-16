@@ -3,11 +3,11 @@
 Run this on the WSS Monitoring Server (an elevated command prompt sees every
 process command line):
 
-    python wss_public_connections.py
-    python wss_public_connections.py --html report.html --csv report.csv
-    python wss_public_connections.py --json
-    python wss_public_connections.py --include-inbound
-    python wss_public_connections.py --self-test
+    python "TCP Open Connections.py"
+    python "TCP Open Connections.py" --html report.html --csv report.csv
+    python "TCP Open Connections.py" --json
+    python "TCP Open Connections.py" --include-inbound
+    python "TCP Open Connections.py" --self-test
 
 The report answers two questions for each process: what the process is
 (executable description, user, command line) and what it is doing right now
