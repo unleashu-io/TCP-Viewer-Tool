@@ -45,6 +45,29 @@ _SYSTEM_ACCOUNT_PREFIXES = (
 )
 _SYSTEM_ACCOUNT_NAMES = {"system", "localsystem", "local service", "network service"}
 
+# Programs that run other people's code. Two node.exe processes are rarely the
+# same application, so each one is named after what it runs and kept separate.
+_RUNTIMES = {
+    "node": "Node.js",
+    "python": "Python",
+    "pythonw": "Python",
+    "py": "Python",
+    "java": "Java",
+    "javaw": "Java",
+    "dotnet": ".NET",
+    "pwsh": "PowerShell",
+    "powershell": "PowerShell",
+    "ruby": "Ruby",
+    "php": "PHP",
+    "deno": "Deno",
+    "bun": "Bun",
+    "perl": "Perl",
+}
+_SCRIPT_EXTENSIONS = (
+    ".js", ".mjs", ".cjs", ".ts", ".py", ".pyw", ".jar", ".ps1", ".rb", ".php", ".dll", ".pl",
+)
+_TOKEN = re.compile(r'"[^"]*"|\S+')
+
 
 @dataclass(frozen=True)
 class Identity:
@@ -84,6 +107,29 @@ def _generic_product(product: str) -> bool:
 def _stem(name: str) -> str:
     stem = ntpath.splitext(name or "")[0]
     return stem or name
+
+
+def _runtime_label(proc: ProcessInfo) -> str:
+    stem = _stem(proc.name or ntpath.basename(proc.exe or "")).lower()
+    return _RUNTIMES.get(stem, "")
+
+
+def _runtime_target(cmdline: str) -> str:
+    """The script or jar a runtime was started with, as folder\\file."""
+    tokens = [token.strip('"') for token in _TOKEN.findall(cmdline or "")][1:]
+    target = next((t for t in tokens if t.lower().endswith(_SCRIPT_EXTENSIONS)), "")
+    if not target:
+        target = next((t for t in tokens if not t.startswith(("-", "/"))), "")
+    if not target:
+        return ""
+    parts = [part for part in re.split(r"[\\/]", target) if part]
+    return "\\".join(parts[-2:])
+
+
+def _runtime_identity(proc: ProcessInfo, label: str) -> tuple[str, tuple]:
+    target = _runtime_target(proc.cmdline)
+    name = f"{label}: {target}" if target else f"{label} (PID {proc.pid})"
+    return name, ("pid", proc.pid)
 
 
 def _name_list(names: list[str], limit: int = 3) -> str:
@@ -177,6 +223,10 @@ def identify(proc: ProcessInfo) -> Identity:
 
     product = "" if _generic_product(proc.product) else proc.product
     name = product or proc.description or _stem(exe_name) or proc.label
+    key = ("exe", exe_key or (proc.name or "").lower(), name)
+    runtime = _runtime_label(proc)
+    if runtime:
+        name, key = _runtime_identity(proc, runtime)
     if system_account:
         return Identity(
             kind=SERVICE,
@@ -188,7 +238,7 @@ def identify(proc: ProcessInfo) -> Identity:
                 "but is not registered as a Windows service itself."
                 + (f" It was started by {proc.parent_name}." if proc.parent_name else "")
             ),
-            key=("exe", exe_key or (proc.name or "").lower(), name),
+            key=key,
         )
     who = f" as {proc.username}" if proc.username else ""
     return Identity(
@@ -197,5 +247,5 @@ def identify(proc: ProcessInfo) -> Identity:
         subtitle=exe_name,
         publisher=proc.company,
         reason=f"A program started by a signed-in user{who}. It is not a Windows service.",
-        key=("exe", exe_key or (proc.name or "").lower(), name),
+        key=key,
     )
