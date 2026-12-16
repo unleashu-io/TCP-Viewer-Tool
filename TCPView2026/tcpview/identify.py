@@ -105,6 +105,19 @@ def identify(proc: ProcessInfo) -> Identity:
     )
     exe_name = proc.name or ntpath.basename(exe)
 
+    if proc.pid == 0 or (proc.name or "").lower() == "system idle process":
+        return Identity(
+            kind=UNIDENTIFIED,
+            name="(no owning process)",
+            subtitle="",
+            publisher="",
+            reason=(
+                "Windows reports PID 0 for sockets whose process has already closed them, "
+                "usually while the connection waits in TIME_WAIT."
+            ),
+            key=("pid", 0),
+        )
+
     if proc.pid == 4 or (proc.name or "").lower() == "system":
         return Identity(
             kind=WINDOWS,
