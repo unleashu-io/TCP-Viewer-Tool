@@ -438,14 +438,15 @@ def render_text(
         f"Distinct remote addresses: {len(distinct)}"
     )
     totals = kind_totals(group_applications(groups))
-    lines.append(
-        "By type: "
-        + "    ".join(
-            f"{KIND_PLURALS[kind]}: {totals[kind][0]} ({totals[kind][1]} processes)"
-            for kind in KIND_ORDER
-            if totals[kind][0]
+    if any(totals[kind][0] for kind in KIND_ORDER):
+        lines.append(
+            "By type: "
+            + "    ".join(
+                f"{KIND_PLURALS[kind]}: {totals[kind][0]} ({totals[kind][1]} processes)"
+                for kind in KIND_ORDER
+                if totals[kind][0]
+            )
         )
-    )
     if snapshot.error:
         lines.append(f"Capture error: {snapshot.error}")
     if snapshot.service_note:
@@ -1755,7 +1756,10 @@ def render_report_parts(
                 identify(proc).kind if proc is not None else "",
             )
         )
-    signature_rows.append(sorted((c.pid, c.local_port, c.local_ip) for c in listening_sockets(snapshot)))
+    signature_rows.append(sorted(
+            (-1 if c.pid is None else c.pid, c.local_port, c.local_ip)
+            for c in listening_sockets(snapshot)
+        ))
     return {
         "meta": meta,
         "body": body,
