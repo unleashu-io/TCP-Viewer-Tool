@@ -29,6 +29,8 @@ class ProcessInfo:
     product: str = ""
     file_version: str = ""
     service_infos: list[ServiceInfo] = field(default_factory=list)
+    service_via: str = ""
+    lineage: list[tuple[int, str]] = field(default_factory=list)
     access_note: str = ""
 
     @property

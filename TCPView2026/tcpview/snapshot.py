@@ -15,6 +15,7 @@ from dataclasses import replace
 import psutil
 
 from tcpview.classify import direction, is_public_ip, port_use
+from tcpview.identify import is_system_account
 from tcpview.model import Connection, ProcessInfo, ServiceInfo, Snapshot
 
 _NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -261,7 +262,7 @@ class Inspector:
         }
         processes: dict[int, ProcessInfo] = {}
         for pid in live_pids:
-            processes[pid] = self._describe(pid, services.get(pid, []))
+            processes[pid] = self._describe(pid, services)
 
         connections: list[Connection] = []
         for item in raw:
@@ -293,22 +294,26 @@ class Inspector:
             )
         return connections, ""
 
-    def _describe(self, pid: int, services: list[ServiceInfo]) -> ProcessInfo:
+    def _describe(self, pid: int, services: dict[int, list[ServiceInfo]]) -> ProcessInfo:
+        own = services.get(pid, [])
         try:
             proc = psutil.Process(pid)
             created = float(proc.create_time())
         except psutil.NoSuchProcess:
-            return replace(_missing(pid), service_infos=list(services))
+            return replace(_missing(pid), service_infos=list(own))
         except psutil.AccessDenied:
-            return replace(_denied(pid), service_infos=list(services))
+            return replace(_denied(pid), service_infos=list(own))
         except Exception:
-            return replace(ProcessInfo(pid=pid, name=f"PID {pid}"), service_infos=list(services))
+            return replace(ProcessInfo(pid=pid, name=f"PID {pid}"), service_infos=list(own))
 
         cached = self._proc_cache.get((pid, created))
         if cached is None:
             cached = self._read_process(proc, pid, created)
             self._proc_cache[(pid, created)] = cached
-        return replace(cached, service_infos=list(services))
+        if own:
+            return replace(cached, service_infos=list(own))
+        inherited, via = _inherited_service(cached, services)
+        return replace(cached, service_infos=inherited, service_via=via)
 
     def _read_process(self, proc: psutil.Process, pid: int, created: float) -> ProcessInfo:
         name = _call(proc.name, "")
@@ -331,6 +336,7 @@ class Inspector:
             ppid=int(ppid) if isinstance(ppid, int) else None,
             parent_name=self._parent_name(ppid) if isinstance(ppid, int) else "",
             access_note=" ".join(notes),
+            lineage=self._lineage(proc),
         )
         strings = self._file_info(info.exe)
         info.description = strings.get("FileDescription", "")
@@ -340,6 +346,27 @@ class Inspector:
         if not info.name and info.description:
             info.name = info.description
         return info
+
+    def _lineage(self, proc: psutil.Process, depth: int = 5) -> list[tuple[int, str]]:
+        chain: list[tuple[int, str]] = []
+        current = proc
+        for _ in range(depth):
+            try:
+                parent = current.parent()
+            except (psutil.Error, OSError):
+                break
+            if parent is None:
+                break
+            name = self._parent_names.get(parent.pid)
+            if name is None:
+                try:
+                    name = parent.name() or ""
+                except (psutil.Error, OSError):
+                    name = ""
+                self._parent_names[parent.pid] = name
+            chain.append((parent.pid, name))
+            current = parent
+        return chain
 
     def _parent_name(self, pid: int) -> str:
         cached = self._parent_names.get(pid)
@@ -364,6 +391,26 @@ class Inspector:
                 cached = {}
             self._file_cache[key] = cached
         return cached
+
+
+def _inherited_service(
+    info: ProcessInfo, services: dict[int, list[ServiceInfo]]
+) -> tuple[list[ServiceInfo], str]:
+    """A helper such as java.exe belongs to the service that launched it.
+
+    Only processes that run without a signed-in user inherit a service. A
+    program a user opened from a shared svchost host stays an application.
+    """
+    if info.username and not is_system_account(info.username):
+        return [], ""
+    for pid, name in info.lineage:
+        found = services.get(pid)
+        if not found:
+            continue
+        if not info.username and name.lower() == "svchost.exe":
+            return [], ""
+        return list(found), f"{name or 'service host'} (PID {pid})"
+    return [], ""
 
 
 def _addr(value: object) -> tuple[str, int]:

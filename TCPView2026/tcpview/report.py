@@ -11,7 +11,19 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 
-from tcpview.classify import is_active
+from tcpview.classify import is_active, service_name
+from tcpview.identify import (
+    APPLICATION,
+    KIND_HINTS,
+    KIND_LABELS,
+    KIND_ORDER,
+    KIND_PLURALS,
+    SERVICE,
+    UNIDENTIFIED,
+    WINDOWS,
+    Identity,
+    identify,
+)
 from tcpview.model import Connection, ProcessInfo, Snapshot
 
 
@@ -27,6 +39,8 @@ class ViewFilter:
 
 SEARCH_FIELDS = (
     ("all", "all fields"),
+    ("application", "application name"),
+    ("kind", "type (application, service, Windows)"),
     ("process", "process"),
     ("pid", "PID"),
     ("user", "user"),
@@ -84,6 +98,10 @@ def field_haystack(conn: Connection, remote_name: str, field: str) -> str:
         services = [svc.display or svc.name for svc in proc.service_infos]
     if field == "process":
         return "" if proc is None else f"{proc.name} {proc.label} {proc.exe}"
+    if field == "application":
+        return "" if proc is None else identify(proc).name
+    if field == "kind":
+        return "" if proc is None else identify(proc).label
     if field == "pid":
         return "" if conn.pid is None else str(conn.pid)
     if field == "user":
@@ -120,8 +138,11 @@ def search_blob(conn: Connection, remote_name: str) -> str:
         "" if conn.pid is None else str(conn.pid),
     ]
     if proc is not None:
+        who = identify(proc)
         parts.extend(
             [
+                who.name,
+                who.label,
                 proc.name,
                 proc.exe,
                 proc.cmdline,
@@ -188,6 +209,73 @@ def group_processes(
         conns.sort(key=lambda c: (c.remote_ip, c.remote_port, c.local_port))
     groups.sort(key=sort_key)
     return groups
+
+
+@dataclass
+class AppGroup:
+    """Every process that belongs to one application or one service."""
+
+    identity: Identity
+    processes: list[tuple[ProcessInfo, list[Connection]]]
+
+    @property
+    def connections(self) -> list[Connection]:
+        return [conn for _, conns in self.processes for conn in conns]
+
+    @property
+    def pids(self) -> list[int]:
+        return [proc.pid for proc, _ in self.processes]
+
+
+def group_applications(
+    groups: list[tuple[ProcessInfo, list[Connection]]],
+) -> list[AppGroup]:
+    """Fold per-process groups into applications, then order by type."""
+    buckets: dict[tuple, AppGroup] = {}
+    for proc, conns in groups:
+        who = identify(proc)
+        key = (who.kind, who.key)
+        if key not in buckets:
+            buckets[key] = AppGroup(identity=who, processes=[])
+        buckets[key].processes.append((proc, conns))
+    apps = list(buckets.values())
+    for app in apps:
+        app.processes.sort(key=lambda item: (-len(item[1]), item[0].pid))
+    apps.sort(
+        key=lambda app: (
+            KIND_ORDER.index(app.identity.kind),
+            -len(app.connections),
+            app.identity.name.lower(),
+        )
+    )
+    return apps
+
+
+def kind_totals(apps: list[AppGroup]) -> dict[str, tuple[int, int, int]]:
+    """Per type: (applications, processes, connections)."""
+    totals = {kind: (0, 0, 0) for kind in KIND_ORDER}
+    for app in apps:
+        a, p, c = totals[app.identity.kind]
+        totals[app.identity.kind] = (a + 1, p + len(app.processes), c + len(app.connections))
+    return totals
+
+
+def listening_sockets(snapshot: Snapshot) -> list[Connection]:
+    return [
+        conn
+        for conn in snapshot.connections
+        if conn.proto == "TCP" and conn.state == "LISTEN" and conn.local_port
+    ]
+
+
+def bind_scope(ip: str) -> tuple[str, str]:
+    """Who can reach a listening socket: text and pill class."""
+    text = (ip or "").strip().strip("[]").split("%", 1)[0]
+    if text in ("", "0.0.0.0", "::"):
+        return "all interfaces", "open"
+    if text.startswith("127.") or text == "::1":
+        return "this computer only", "muted"
+    return f"{text} only", "wait"
 
 
 def activity_summary(proc: ProcessInfo, connections: list[Connection]) -> str:
@@ -268,7 +356,9 @@ def render_process(
 ) -> str:
     """Text block for one process, used by the report and the detail pane."""
     names = names or {}
+    who = identify(proc)
     lines: list[str] = ["-" * 78, process_heading(proc)]
+    lines.append(f"Type: {who.label}  -  {who.name}")
     if proc.exe:
         lines.append(f"Path: {proc.exe}")
     if proc.username:
@@ -347,6 +437,16 @@ def render_text(
         f"Processes: {len(groups)}    Connections: {len(connections)}    "
         f"Distinct remote addresses: {len(distinct)}"
     )
+    totals = kind_totals(group_applications(groups))
+    if any(totals[kind][0] for kind in KIND_ORDER):
+        lines.append(
+            "By type: "
+            + "    ".join(
+                f"{KIND_PLURALS[kind]}: {totals[kind][0]} ({totals[kind][1]} processes)"
+                for kind in KIND_ORDER
+                if totals[kind][0]
+            )
+        )
     if snapshot.error:
         lines.append(f"Capture error: {snapshot.error}")
     if snapshot.service_note:
@@ -361,8 +461,9 @@ def render_text(
     if not groups:
         lines.append("No connections match this view.")
         lines.append("")
-    for proc, conns in groups:
-        lines.append(render_process(proc, conns, names))
+    for app in group_applications(groups):
+        for proc, conns in app.processes:
+            lines.append(render_process(proc, conns, names))
 
     lines.append("-" * 78)
     lines.append(
@@ -404,6 +505,8 @@ def connection_records(
                 "captured_at": captured,
                 "host": snapshot.host,
                 "process": "" if proc is None else proc.name,
+                "application": "" if proc is None else identify(proc).name,
+                "type": "" if proc is None else identify(proc).label,
                 "pid": conn.pid,
                 "user": "" if proc is None else proc.username,
                 "protocol": conn.proto,
@@ -439,6 +542,8 @@ def render_csv(
         "captured_at",
         "host",
         "process",
+        "application",
+        "type",
         "pid",
         "user",
         "protocol",
@@ -683,7 +788,119 @@ pre {
 .notes h2 { margin-bottom: 8px; color: var(--ink); }
 .notes ul { margin: 0; padding-left: 18px; }
 .notes li + li { margin-top: 6px; }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 6px;
+}
+.tile {
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--tone);
+  border-radius: 8px;
+  padding: 12px 14px 12px;
+  cursor: pointer;
+}
+.tile { display: flex; flex-direction: column; justify-content: flex-start; }
+.tile:hover { background: #f8fafc; }
+.tile.on { background: var(--soft); border-color: var(--tone); }
+.tile .big { display: block; font-size: 1.7rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+.tile .name { display: block; margin-top: 2px; font-weight: 650; font-size: 0.9rem; }
+.tile .sub { display: block; margin-top: 4px; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
+.k-application { --tone: #1d4ed8; --soft: #eef3ff; }
+.k-service { --tone: #0f766e; --soft: #e8f7f4; }
+.k-windows { --tone: #64748b; --soft: #f1f4f8; }
+.k-unidentified { --tone: #b7791f; --soft: #fff8e6; }
+.kind-head {
+  margin: 34px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kind-head .n { color: var(--ink); }
+.app {
+  margin-top: 14px;
+  padding: 18px 0 2px 18px;
+  border-left: 4px solid var(--tone);
+}
+.app-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+.app-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.app-title h2 { font-size: 1.3rem; overflow-wrap: anywhere; }
+.pill-kind { background: var(--soft); color: var(--tone); border: 1px solid var(--tone); }
+.app .identity { margin: 4px 0 0; font-weight: 550; color: #334155; }
+.why { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.portrow {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 6px;
+  align-items: baseline;
+  margin: 12px 0 2px;
+  font-size: 0.88rem;
+}
+.portrow dt { color: var(--muted); }
+.portrow dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: #f4f6fa;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.chip b { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 0.8rem; }
+.chip .x { color: var(--muted); }
+.chip-open { background: #fff4e5; border-color: #f3cf9b; }
+.chip-open .x { color: #9a4b00; }
+.pill-open { background: #fff1de; color: #9a4b00; }
+.app { padding-bottom: 6px; }
+.app .process { border-top: 1px solid var(--line); padding: 0; margin: 0; }
+.app .process:first-of-type { margin-top: 14px; }
+.app .process:last-child { border-bottom: 1px solid var(--line); }
+.app details.proc { margin: 0; }
+.app details.proc > summary {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 10px 6px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.app details.proc > summary { list-style: none; }
+.app details.proc > summary::-webkit-details-marker { display: none; }
+.app details.proc > summary::before {
+  content: "▸";
+  color: var(--accent);
+  flex: 0 0 auto;
+  width: 14px;
+  margin-right: 2px;
+}
+.app details.proc[open] > summary::before { content: "▾"; }
+.app details.proc > summary .s-name { flex: 0 0 auto; }
+.app details.proc > summary:hover { background: #f8fafc; }
+.s-name { font-weight: 650; }
+.s-meta { color: var(--muted); font-size: 0.85rem; text-align: right; margin-left: auto; }
+.proc-body { padding: 0 6px 10px 22px; }
+.listening { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 28px; }
+.listening .lede { margin: 4px 0 0; }
+.listening td.mono { white-space: nowrap; }
 @media (max-width: 800px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-head { flex-direction: column; align-items: flex-start; gap: 4px; }
   .wrap { padding: 28px 18px 64px; }
   .proc-head { flex-direction: column; align-items: flex-start; gap: 4px; }
   h1 { font-size: 1.55rem; }
@@ -753,12 +970,39 @@ function apply() {
     section.hidden = !show;
     if (show) { processes += 1; connections += rows.length; }
   });
+  document.querySelectorAll(".app").forEach(function (app) {
+    app.hidden = !app.querySelector("section.process:not([hidden])");
+  });
+  document.querySelectorAll(".kind-group").forEach(function (group) {
+    group.hidden = !group.querySelector(".app:not([hidden])");
+  });
+  document.querySelectorAll(".tile").forEach(function (tile) {
+    tile.classList.toggle("on", chosen === "kind" && norm(q) === tile.getAttribute("data-kind"));
+  });
+  var ports = document.querySelector("section.listening");
+  if (ports) {
+    var shownPorts = 0;
+    ports.querySelectorAll("tbody tr").forEach(function (row) {
+      var ok = !searching || hits(row.getAttribute("data-search") || "", q);
+      row.hidden = !ok;
+      if (ok) shownPorts += 1;
+    });
+    ports.hidden = shownPorts === 0;
+  }
   status.hidden = !searching;
   status.textContent = searching
     ? connections + (connections === 1 ? " connection" : " connections")
       + " in " + processes + (processes === 1 ? " process" : " processes")
     : "";
   empty.hidden = !searching || processes > 0;
+}
+function pickKind(kind) {
+  var q = document.getElementById("q");
+  var field = document.getElementById("field");
+  var same = field.value === "kind" && norm(q.value) === kind;
+  field.value = same ? "all" : "kind";
+  q.value = same ? "" : kind;
+  apply();
 }
 document.getElementById("q").addEventListener("input", apply);
 document.getElementById("field").addEventListener("change", apply);
@@ -771,7 +1015,7 @@ function openKeys() {
   document.querySelectorAll("#feed details[open]").forEach(function (node) {
     var section = node.closest("section");
     var summary = node.querySelector("summary");
-    keys.push((section ? section.getAttribute("data-pid") : "") + "|" + (summary ? summary.textContent : ""));
+    keys.push((section ? section.getAttribute("data-pid") : "") + "|" + (node.getAttribute("data-k") || (summary ? summary.textContent : "")));
   });
   return keys;
 }
@@ -779,7 +1023,7 @@ function restore(keys) {
   document.querySelectorAll("#feed details").forEach(function (node) {
     var section = node.closest("section");
     var summary = node.querySelector("summary");
-    var key = (section ? section.getAttribute("data-pid") : "") + "|" + (summary ? summary.textContent : "");
+    var key = (section ? section.getAttribute("data-pid") : "") + "|" + (node.getAttribute("data-k") || (summary ? summary.textContent : ""));
     if (keys.indexOf(key) !== -1) node.open = true;
   });
 }
@@ -876,24 +1120,6 @@ def _service_names(proc: ProcessInfo) -> list[str]:
         if label and label not in names:
             names.append(label)
     return names
-
-
-def _identity(proc: ProcessInfo) -> str:
-    file_parts: list[str] = []
-    for value in (proc.description, proc.product, proc.company):
-        if value and value not in file_parts:
-            file_parts.append(value)
-    file_identity = ", ".join(file_parts)
-    services = _service_names(proc)
-    if services:
-        if len(services) == 1:
-            service_identity = services[0]
-        else:
-            service_identity = "services " + "; ".join(services)
-        if file_identity and file_identity.lower() not in service_identity.lower():
-            return f"{service_identity} — {file_identity}"
-        return service_identity
-    return file_identity or proc.label
 
 
 def _subject(proc: ProcessInfo) -> str:
@@ -1167,7 +1393,8 @@ def _process_section(
         + _fact("Started", _started(proc))
     )
     fact_html = f'<dl class="facts">{facts}</dl>' if facts else ""
-    identity = _identity(proc)
+    who = identify(proc)
+    pid_tag = "" if proc.label.startswith("PID ") else f' <span class="pid">PID {proc.pid}</span>'
     activity = describe_activity(proc, connections, names)
     command = redact(proc.cmdline)
     searchable = " ".join(
@@ -1177,7 +1404,6 @@ def _process_section(
             proc.label,
             str(proc.pid),
             proc.username,
-            identity,
             activity,
             winservice,
             proc.parent_name,
@@ -1186,22 +1412,28 @@ def _process_section(
             proc.description,
             proc.company,
             proc.product,
+            who.name,
+            who.label,
         )
         if part
     )
     return (
         '<section class="process"'
         + _attr("process", proc.label)
+        + _attr("application", who.name)
+        + _attr("kind", who.kind)
         + _attr("pid", str(proc.pid))
         + _attr("user", proc.username)
         + _attr("winservice", winservice)
         + _attr("search", searchable)
         + ">"
-        '<div class="proc-head">'
-        f"<h2>{html.escape(proc.label)} <span class=\"pid\">PID {proc.pid}</span></h2>"
-        f'<div class="count">{len(connections)} {connection_word} · {host_count} public {host_word}</div>'
-        "</div>"
-        f'<p class="identity">{html.escape(identity)}</p>'
+        '<details class="proc" data-k="process">'
+        "<summary>"
+        f'<span class="s-name">{html.escape(proc.label)}{pid_tag}</span>'
+        f'<span class="s-meta">{len(connections)} {connection_word} · {host_count} public {host_word}'
+        + (f" · started by {html.escape(parent)}" if parent else "")
+        + "</span></summary>"
+        '<div class="proc-body">'
         f'<p class="activity">{html.escape(activity)}</p>'
         + fact_html
         + _command_block("Command line", command)
@@ -1213,7 +1445,180 @@ def _process_section(
             user=proc.username,
             winservice=winservice,
         )
-        + "</section>"
+        + "</div></details></section>"
+    )
+
+
+def _chip(port: int, label: str, count: int = 0, *, open_: bool = False) -> str:
+    extra = f'<span class="x">{html.escape(label)}</span>' if label else ""
+    if count > 1:
+        extra += f'<span class="x">×{count}</span>'
+    css = "chip chip-open" if open_ else "chip"
+    return f'<span class="{css}"><b>{port}</b>{extra}</span>'
+
+
+def _outbound_chips(connections: list[Connection]) -> str:
+    counts: Counter[int] = Counter()
+    labels: dict[int, str] = {}
+    for conn in connections:
+        port = conn.local_port if conn.direction == "inbound" else conn.remote_port
+        if not port:
+            continue
+        counts[port] += 1
+        label = _service_label(conn)
+        labels[port] = "" if label.startswith("TCP ") else label
+    ordered = sorted(counts, key=lambda port: (-counts[port], port))
+    return "".join(_chip(port, labels[port], counts[port]) for port in ordered)
+
+
+def _listen_chips(listeners: list[Connection]) -> str:
+    seen: dict[int, set[str]] = {}
+    for conn in listeners:
+        seen.setdefault(conn.local_port, set()).add(bind_scope(conn.local_ip)[0])
+    chips = []
+    for port in sorted(seen):
+        scopes = seen[port]
+        scope = "all interfaces" if "all interfaces" in scopes else "; ".join(sorted(scopes))
+        name = service_name(port)
+        label = f"{name}, {scope}" if name else scope
+        chips.append(_chip(port, label, open_=scope == "all interfaces"))
+    return "".join(chips)
+
+
+def _app_section(
+    app: AppGroup,
+    names: dict[str, str],
+    listeners: dict[tuple, list[Connection]],
+) -> str:
+    who = app.identity
+    conns = app.connections
+    hosts = len({item.remote_ip for item in conns if item.remote_ip})
+    own_listeners = listeners.get((who.kind, who.key), [])
+    processes = len(app.processes)
+    process_word = "process" if processes == 1 else "processes"
+    connection_word = "connection" if len(conns) == 1 else "connections"
+    host_word = "host" if hosts == 1 else "hosts"
+    subtitle = " · ".join(part for part in (who.subtitle, who.publisher) if part)
+    rows = [
+        f"<dt>Outbound to</dt><dd>{_outbound_chips(conns) or '<span class=\"subtle\">none</span>'}</dd>",
+        f"<dt>Listening on</dt><dd>{_listen_chips(own_listeners) or '<span class=\"subtle\">nothing</span>'}</dd>",
+    ]
+    return (
+        f'<div class="app k-{who.kind}">'
+        '<div class="app-head">'
+        '<div class="app-title">'
+        f'<span class="pill pill-kind">{html.escape(who.label)}</span>'
+        f"<h2>{html.escape(who.name)}</h2>"
+        "</div>"
+        f'<div class="count">{processes} {process_word} · {len(conns)} {connection_word}'
+        f" · {hosts} public {host_word}</div>"
+        "</div>"
+        + (f'<p class="identity">{html.escape(subtitle)}</p>' if subtitle else "")
+        + f'<p class="why">{html.escape(who.reason)}</p>'
+        + f'<dl class="portrow">{"".join(rows)}</dl>'
+        + "".join(_process_section(proc, pconns, names) for proc, pconns in app.processes)
+        + "</div>"
+    )
+
+
+def _tiles(apps: list[AppGroup]) -> str:
+    totals = kind_totals(apps)
+    tiles = []
+    for kind in KIND_ORDER:
+        count, processes, connections = totals[kind]
+        if kind == UNIDENTIFIED and not count:
+            continue
+        tiles.append(
+            f'<button type="button" class="tile k-{kind}" data-kind="{kind}" '
+            f"onclick=\"pickKind('{kind}')\">"
+            f'<span class="big">{count}</span>'
+            f'<span class="name">{html.escape(KIND_PLURALS[kind])}</span>'
+            f'<span class="sub">{processes} {"process" if processes == 1 else "processes"}'
+            f" · {connections} {'connection' if connections == 1 else 'connections'}<br>"
+            f"{html.escape(KIND_HINTS[kind])}</span>"
+            "</button>"
+        )
+    return f'<div class="tiles">{"".join(tiles)}</div>'
+
+
+def _listening_rows(snapshot: Snapshot) -> list[dict]:
+    merged: dict[tuple[int, int], dict] = {}
+    for conn in listening_sockets(snapshot):
+        pid = -1 if conn.pid is None else conn.pid
+        proc = conn.process or ProcessInfo(pid=pid, name="(unknown)")
+        who = identify(proc) if conn.process is not None else Identity(
+            kind=UNIDENTIFIED,
+            name="(no owning process)",
+            subtitle="",
+            publisher="",
+            reason="",
+            key=("pid", pid),
+        )
+        entry = merged.setdefault(
+            (pid, conn.local_port),
+            {"port": conn.local_port, "proc": proc, "who": who, "scopes": {}},
+        )
+        text, css = bind_scope(conn.local_ip)
+        entry["scopes"][text] = css
+    rows = list(merged.values())
+    for row in rows:
+        scopes = row["scopes"]
+        if "all interfaces" in scopes:
+            row["scope"] = ("all interfaces", "open")
+        else:
+            text = "; ".join(sorted(scopes))
+            row["scope"] = (text, next(iter(scopes.values())))
+    rows.sort(key=lambda row: (row["port"], row["proc"].pid))
+    return rows
+
+
+def _listening_section(snapshot: Snapshot) -> str:
+    rows = _listening_rows(snapshot)
+    if not rows:
+        return ""
+    body = []
+    for row in rows:
+        proc: ProcessInfo = row["proc"]
+        who: Identity = row["who"]
+        service = service_name(row["port"])
+        scope, css = row["scope"]
+        ident = f"{proc.name or proc.label} (PID {proc.pid})" if proc.pid >= 0 else "—"
+        searchable = " ".join(
+            part
+            for part in (
+                str(row["port"]),
+                service,
+                scope,
+                who.name,
+                who.label,
+                proc.name,
+                str(proc.pid),
+                proc.username,
+            )
+            if part
+        )
+        body.append(
+            "<tr" + _attr("search", searchable) + ">"
+            f'<td class="mono">{row["port"]}</td>'
+            f"<td>{html.escape(service.upper() if service else '')}</td>"
+            f"<td>{_pill(css, scope)}</td>"
+            f"<td>{html.escape(who.name)}</td>"
+            f'<td><span class="pill pill-kind k-{who.kind}">{html.escape(who.label)}</span></td>'
+            f'<td class="mono">{html.escape(ident)}</td>'
+            "</tr>"
+        )
+    open_count = sum(1 for row in rows if row["scope"][1] == "open")
+    return (
+        '<section class="listening">'
+        "<h2>Listening TCP ports</h2>"
+        f'<p class="lede">{len(rows)} ports are waiting for connections; '
+        f"{open_count} accept connections from other computers. "
+        "These sockets have no remote address yet, so they sit outside the public-connection list above.</p>"
+        '<div class="table-wrap"><table><thead><tr>'
+        "<th>Port</th><th>Service</th><th>Reachable from</th>"
+        "<th>Application</th><th>Type</th><th>Process</th>"
+        "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>"
+        "</section>"
     )
 
 
@@ -1243,6 +1648,12 @@ def _report_notes(snapshot: Snapshot, *, mention_hidden: bool) -> list[str]:
         "Outbound means this computer connected toward that address. Peer means both "
         "ports are ephemeral, so the side that opened the connection is not visible; "
         "those rows are included because the remote address is public.",
+        "Type is a best guess from public metadata. An application is a program started by a "
+        "signed-in user. A background service runs without a user, usually as a Windows service "
+        "from a company other than Microsoft. A Windows component is part of Windows or a "
+        "Microsoft service. Several processes with the same program are grouped as one application.",
+        "Listening ports marked all interfaces accept connections from other computers. "
+        "Ports marked this computer only are reachable from this host alone.",
         "Activity comes from the executable description, the Windows service, the "
         "command line, and the public TCP endpoints open at collection time. Packet "
         "contents are not inspected.",
@@ -1281,20 +1692,39 @@ def render_report_parts(
     view = view or ViewFilter()
     owned, loose = _split_owned(connections)
     groups = group_processes(owned)
+    apps = group_applications(groups)
+    listeners: dict[tuple, list[Connection]] = {}
+    for conn in listening_sockets(snapshot):
+        if conn.process is not None:
+            who = identify(conn.process)
+            listeners.setdefault((who.kind, who.key), []).append(conn)
     if not groups and not loose:
         body = (
             '<p class="empty">No processes currently have a TCP connection '
             "to a public IP address.</p>"
         )
     else:
-        body = "".join(_process_section(proc, conns, names) for proc, conns in groups)
+        body = _tiles(apps)
+        for kind in KIND_ORDER:
+            members = [app for app in apps if app.identity.kind == kind]
+            if not members:
+                continue
+            body += (
+                f'<div class="kind-group"><h2 class="kind-head">{html.escape(KIND_PLURALS[kind])}'
+                f' <span class="n">{len(members)}</span></h2>'
+                + "".join(_app_section(app, names, listeners) for app in members)
+                + "</div>"
+            )
         body += _unattributed_section(loose, names)
+    body += _listening_section(snapshot)
     elevation = "Administrator" if snapshot.elevated else "Not elevated"
     process_count = len(groups)
+    app_count = len(apps)
     meta = (
         f"<strong>{html.escape(snapshot.host or '(unknown)')}</strong>"
         f" · Updated {html.escape(_stamp(snapshot))}"
         f" · {elevation}"
+        f" · {app_count} applications and services"
         f" · {process_count} processes"
         f" · {len(connections)} public connections"
         f" · {len(loose)} unattributed"
@@ -1323,8 +1753,13 @@ def render_report_parts(
                 services,
                 command,
                 image,
+                identify(proc).kind if proc is not None else "",
             )
         )
+    signature_rows.append(sorted(
+            (-1 if c.pid is None else c.pid, c.local_port, c.local_ip)
+            for c in listening_sockets(snapshot)
+        ))
     return {
         "meta": meta,
         "body": body,
@@ -1370,7 +1805,7 @@ def _page(
 <header class="hero">
 <p class="eyebrow">Public connections</p>
 <h1>{html.escape(SYSTEM_NAME)}</h1>
-<p class="lede">Processes on this computer with a TCP connection to a public IP address, and what each one is doing.</p>
+<p class="lede">Applications, background services, and Windows components on this computer that use TCP, grouped by the program they belong to. Each process is listed under its application.</p>
 <p class="meta" id="meta">{meta}</p>
 {actions}
 <form class="find" role="search" onsubmit="return false">
@@ -1378,6 +1813,8 @@ def _page(
 <label class="criterion">in
 <select id="field" aria-label="Search criteria">
 <option value="all">all fields</option>
+<option value="application">application name</option>
+<option value="kind">type</option>
 <option value="process">process</option>
 <option value="pid">PID</option>
 <option value="user">user</option>
